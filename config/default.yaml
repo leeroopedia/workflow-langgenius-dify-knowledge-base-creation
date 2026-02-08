@@ -1,0 +1,70 @@
+# Dify Knowledge Base Creation - Default Configuration
+#
+# Copy this file and modify for your use case.
+# Environment variables DIFY_API_BASE and DIFY_API_KEY override these values.
+
+# Dify instance connection
+dify:
+  api_base: "http://localhost/console/api"   # Base URL for the Dify console API
+  api_key: ""                                 # API key (prefer DIFY_API_KEY env var)
+
+# Step 1: Data source
+data_source:
+  type: "upload_file"          # upload_file | notion_import | website_crawl
+  files: []                    # List of file paths when type is upload_file
+  notion:                      # Notion settings (when type is notion_import)
+    workspace_id: ""
+    page_ids: []
+  website:                     # Web scraping settings (when type is website_crawl)
+    provider: "firecrawl"      # firecrawl | jinareader | watercrawl
+    urls: []
+    crawl_sub_pages: false
+    max_depth: 2
+    limit: 10
+
+# Step 2: Document processing
+processing:
+  mode: "custom"               # custom | hierarchical
+  rules:
+    pre_processing_rules:
+      - id: "remove_extra_spaces"
+        enabled: true
+      - id: "remove_urls_emails"
+        enabled: false
+    segmentation:
+      separator: "\n\n"
+      max_tokens: 500
+      chunk_overlap: 50
+  # Parent-child mode settings (when mode is hierarchical)
+  parent_mode: "paragraph"     # full-doc | paragraph
+  subchunk_segmentation:
+    separator: "\n"
+    max_tokens: 200
+    chunk_overlap: 20
+
+# Step 3: Indexing
+indexing:
+  technique: "high_quality"    # high_quality | economy
+  doc_form: "text_model"       # text_model | qa_model | hierarchical_model
+  doc_language: "English"
+  embedding_model: ""          # Model name (e.g., text-embedding-3-small)
+  embedding_model_provider: "" # Provider name (e.g., openai)
+
+# Step 5: Retrieval
+retrieval:
+  search_method: "hybrid_search"   # semantic_search | full_text_search | hybrid_search | keyword_search
+  top_k: 3
+  score_threshold_enabled: false
+  score_threshold: 0.5
+  reranking_enable: false
+  reranking_model:
+    reranking_provider_name: ""
+    reranking_model_name: ""
+  weights:
+    semantic: 0.7
+    keyword: 0.3
+
+# Step 6: Verification
+verification:
+  test_queries:
+    - "What is this document about?"
